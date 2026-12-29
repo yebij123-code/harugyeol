@@ -1846,6 +1846,10 @@
             </div>
             <input class="field" id="spend-label-input" type="text" placeholder="어디에 썼는지" autocomplete="off">
           </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <label for="spend-date-input" style="font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;">날짜</label>
+            <input class="field" id="spend-date-input" type="date" style="flex:1;min-width:0;">
+          </div>
           <div class="chips" id="spend-cat-chips"></div>
           <button type="submit" class="btn-primary red" id="spend-submit-btn" style="width: 100%;">
             <svg class="glyph" width="18" height="18" aria-hidden="true"><use href="#glyph-plus"></use></svg>
@@ -3129,13 +3133,18 @@
         spendAmtInput.value = Number(digits).toLocaleString('ko-KR');
       });
 
+      const spendDateInput = document.getElementById('spend-date-input');
+      if (spendDateInput) spendDateInput.value = todayStr();
+
       document.getElementById('spend-form').addEventListener('submit', e => {
         e.preventDefault();
         const amtEl = document.getElementById('spend-amount-input');
         const labelEl = document.getElementById('spend-label-input');
+        const dateEl = document.getElementById('spend-date-input');
         const digits = amtEl.value.replace(/[^\d]/g, '');
         const amount = Math.round(Number(digits));
         const label = labelEl.value.trim();
+        const chosenDate = (dateEl && dateEl.value) ? dateEl.value : todayStr();
         if (!amount || amount <= 0) {
           showToast('금액을 입력해 주세요');
           amtEl.focus();
@@ -3147,12 +3156,13 @@
           amount: amount,
           label: label || cat.label,
           cat: selectedCat,
-          date: todayStr(),
-          time: nowTimeStr(),
+          date: chosenDate,
+          time: chosenDate === todayStr() ? nowTimeStr() : '',
           createdAt: Date.now()
         }));
         amtEl.value = '';
         labelEl.value = '';
+        if (dateEl) dateEl.value = todayStr();
         renderSpend();
         showToast((spendType === 'in' ? '수입 +' : '지출 -') + formatMoney(amount) + '원 기록했어요');
       });
