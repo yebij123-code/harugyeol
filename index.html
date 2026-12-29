@@ -1285,6 +1285,27 @@
       color: #FFFFFF;
     }
 
+    .amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .amount-wrap .field {
+      width: 100%;
+      padding-right: 30px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amount-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+      pointer-events: none;
+    }
+
     .spend-amount.in {
       color: var(--blue);
     }
@@ -1819,7 +1840,10 @@
             <button type="button" class="type-btn in" id="type-in-btn">수입 (+)</button>
           </div>
           <div class="split-2">
-            <input class="field" id="spend-amount-input" type="number" inputmode="numeric" placeholder="금액(원)" min="1" step="1">
+            <div class="amount-wrap">
+              <input class="field" id="spend-amount-input" type="text" inputmode="numeric" placeholder="금액" autocomplete="off">
+              <span class="amount-unit">원</span>
+            </div>
             <input class="field" id="spend-label-input" type="text" placeholder="어디에 썼는지" autocomplete="off">
           </div>
           <div class="chips" id="spend-cat-chips"></div>
@@ -3095,11 +3119,22 @@
       document.getElementById('type-out-btn').addEventListener('click', () => setSpendType('out'));
       document.getElementById('type-in-btn').addEventListener('click', () => setSpendType('in'));
 
+      const spendAmtInput = document.getElementById('spend-amount-input');
+      spendAmtInput.addEventListener('input', () => {
+        const digits = spendAmtInput.value.replace(/[^\d]/g, '');
+        if (!digits) {
+          spendAmtInput.value = '';
+          return;
+        }
+        spendAmtInput.value = Number(digits).toLocaleString('ko-KR');
+      });
+
       document.getElementById('spend-form').addEventListener('submit', e => {
         e.preventDefault();
         const amtEl = document.getElementById('spend-amount-input');
         const labelEl = document.getElementById('spend-label-input');
-        const amount = Math.round(Number(amtEl.value));
+        const digits = amtEl.value.replace(/[^\d]/g, '');
+        const amount = Math.round(Number(digits));
         const label = labelEl.value.trim();
         if (!amount || amount <= 0) {
           showToast('금액을 입력해 주세요');
